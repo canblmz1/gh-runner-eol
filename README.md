@@ -92,6 +92,7 @@ gh runner-eol scan ./testdata
 runner-eol audit [ORG | OWNER/REPO | enterprise:SLUG]   live fleet (+ --scan DIR for pinned source)
 runner-eol scan  [PATH]                                 pinned source only; add --org/--repo to resolve EOL dates
 runner-eol check VERSION...                              EOL schedule for specific versions
+runner-eol notify REPORT.json --provider slack|teams    send report counts to a webhook
 ```
 
 Common flags: `--format table|json|sarif|markdown`, `--output FILE`, `--warn-days N` (default 14),
@@ -100,6 +101,21 @@ Common flags: `--format table|json|sarif|markdown`, `--output FILE`, `--warn-day
 Use `--format markdown` with `audit` or `scan` for a GitHub-flavored report
 with counts and tables. Set the Action's `format` to `markdown` and
 `output` to a Markdown filename to append that report to the job summary.
+
+### Send a Slack or Teams notification
+
+Save an audit or scan as JSON, then run `notify` with the receiving provider.
+Set `RUNNER_EOL_WEBHOOK_URL` through your shell or CI secret configuration to
+the Slack Incoming Webhook or Teams Workflows webhook URL.
+
+```sh
+gh runner-eol audit acme --format json --output runner-eol.json
+gh runner-eol notify runner-eol.json --provider slack
+```
+
+Use `--provider teams` for a Teams Workflows endpoint that accepts Adaptive
+Cards. The notification contains aggregate counts. The command returns an
+error if the webhook does not accept the request.
 
 ### What `scan` detects
 
