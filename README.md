@@ -117,6 +117,20 @@ with counts and tables. Set the Action's `format` to `markdown` and
 
 `.git`, `node_modules`, `vendor`, `.terraform`, `dist`, `build` are skipped; binaries and files over 2 MiB are ignored.
 
+### Preview pin upgrades
+
+```sh
+gh runner-eol fix ./infra --org acme
+```
+
+`fix` prints the file, line, and byte column for each exact runner version pin
+that is overdue or nearing EOL. It proposes a strictly newer version only when
+the latest stable `actions/runner` release is confirmed supported in the selected
+scope. Custom tag suffixes, digest pins, floating tags, and split Helm tags are
+skipped. Verify that the proposed version is available for your image or
+distribution before applying changes. Add `--apply` to rewrite the matching
+version bytes in place. By default, the command only previews changes.
+
 ## GitHub Action
 
 Run weekly and surface findings in code scanning / PR checks:

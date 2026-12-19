@@ -141,6 +141,17 @@ func (c *Client) ListRunners(ctx context.Context, scope Scope) ([]Runner, error)
 	return all, nil
 }
 
+// LatestRunnerRelease returns the tag of the latest published stable runner release.
+func (c *Client) LatestRunnerRelease(ctx context.Context) (string, error) {
+	var release struct {
+		TagName string `json:"tag_name"`
+	}
+	if err := c.api.Get(ctx, "repos/actions/runner/releases/latest", &release); err != nil {
+		return "", fmt.Errorf("look up latest runner release: %w", err)
+	}
+	return release.TagName, nil
+}
+
 // GetDeprecation looks up the end-of-life schedule for one runner version.
 // A 404 is not an error: it yields Found == false.
 func (c *Client) GetDeprecation(ctx context.Context, scope Scope, version string) (eol.Schedule, error) {

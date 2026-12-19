@@ -95,7 +95,7 @@ and tells you which runners will stop receiving jobs, and when.`,
 	pf.IntVar(&g.warnDays, "warn-days", 14, "flag versions whose runtime support ends within N days")
 	pf.BoolVar(&g.noColor, "no-color", false, "disable ANSI colors")
 
-	root.AddCommand(newAuditCmd(g), newCheckCmd(g), newScanCmd(g))
+	root.AddCommand(newAuditCmd(g), newCheckCmd(g), newScanCmd(g), newFixCmd(g))
 	return root
 }
 

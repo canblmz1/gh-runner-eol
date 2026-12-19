@@ -28,6 +28,8 @@ type Finding struct {
 	// Floating marks tags such as :latest that always resolve to the newest
 	// image. They never go EOL but are not reproducible.
 	Floating bool `json:"floating"`
+	// VersionColumn is the byte column of an exact, standalone version pin.
+	VersionColumn int `json:"-"`
 }
 
 type rule struct {
@@ -179,7 +181,9 @@ func Reader(path string, r io.Reader) ([]Finding, error) {
 					if rl.group == 0 {
 						f.Floating = true
 					} else {
-						f.Version = line[m[2*rl.group]:m[2*rl.group+1]]
+						start, end := m[2*rl.group], m[2*rl.group+1]
+						f.Version = line[start:end]
+						f.VersionColumn = exactVersionColumn(line, start, end, f.Rule)
 					}
 					key := fmt.Sprintf("%d:%d:%s", lineNo, m[0], f.Version)
 					if seen[key] {
@@ -241,6 +245,29 @@ func Reader(path string, r io.Reader) ([]Finding, error) {
 		return nil, err
 	}
 	return out, nil
+}
+
+// exactVersionColumn returns the one-based byte column for a standalone
+// version. A scanner match can be a prefix of a custom tag or a digest pin.
+func exactVersionColumn(line string, start, end int, rule string) int {
+	tail := line[end:]
+	switch rule {
+	case "runner-release-download":
+		if strings.HasPrefix(tail, "/") {
+			return start + 1
+		}
+	case "runner-tarball":
+		for _, extension := range []string{".tar.gz", ".zip"} {
+			if rest, ok := strings.CutPrefix(tail, extension); ok {
+				tail = rest
+				break
+			}
+		}
+	}
+	if tail == "" || strings.ContainsRune(" \t\"';,})]#", rune(tail[0])) {
+		return start + 1
+	}
+	return 0
 }
 
 // Versions returns the distinct pinned versions across findings, sorted.
